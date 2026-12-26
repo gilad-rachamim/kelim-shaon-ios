@@ -1,0 +1,58 @@
+name: build
+on:
+  push:
+    branches-ignore: [tests]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Shaon.xcodeproj -scheme Shaon -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Run in simulator
+        run: |
+          mkdir -p shots
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Shaon.app
+          APP=com.hakelim.shaon
+          shot() {
+            name=$1; shift
+            xcrun simctl terminate "$DEVICE" $APP 2>/dev/null || true
+            xcrun simctl launch "$DEVICE" $APP "$@"
+            sleep 8
+            xcrun simctl io "$DEVICE" screenshot "shots/$name.png"
+          }
+          sleep 10
+          shot 0-warmup
+          shot 1-guide
+          shot 2-main -demo
+          shot 3-closed -demo -closed
+          shot 4-edit -demo -edit
+          shot 5-settings -demo -settings
+          shot 6-report -demo -report
+          rm shots/0-warmup.png
+      - name: Self test
+        run: |
+          DEVICE=$(xcrun simctl list devices booted | grep -m1 -oE '[0-9A-F-]{36}')
+          xcrun simctl terminate "$DEVICE" com.hakelim.shaon 2>/dev/null || true
+          xcrun simctl launch --console-pty "$DEVICE" com.hakelim.shaon -selftest | tee shots/selftest.txt
+          DATA=$(xcrun simctl get_app_container "$DEVICE" com.hakelim.shaon data)
+          cp "$DATA"/Documents/selftest.* shots/
+          grep -q "SELFTEST DONE failed=0" shots/selftest.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots

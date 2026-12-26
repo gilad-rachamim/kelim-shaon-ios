@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   upload:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
       TEAM_ID: DT6Z4LL9UM

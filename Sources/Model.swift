@@ -20,8 +20,11 @@ struct Shift: Identifiable, Codable, Equatable {
 
     /// שניות עבודה נטו, מעוגלות לדקה שלמה
     func worked(now: Date = Date()) -> Double {
-        let raw = (end ?? now).timeIntervalSince(start) - totalBreak(now: now)
-        return max(0, (raw / 60).rounded(.down) * 60)
+        // לפי הדקות שמוצגות על המסך: 09:00 עד 17:00 הם תמיד 8:00, בלי קשר לשניות שבהן לחצו
+        func minute(_ t: Double) -> Double { (t / 60).rounded(.down) * 60 }
+        let raw = minute((end ?? now).timeIntervalSinceReferenceDate) - minute(start.timeIntervalSinceReferenceDate)
+            - minute(totalBreak(now: now))
+        return max(0, raw)
     }
 
     func pay(defaultWage: Double, now: Date = Date()) -> Double {

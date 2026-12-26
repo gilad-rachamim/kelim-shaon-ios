@@ -81,6 +81,8 @@ struct MainView: View {
             Button("ביטול", role: .cancel) {}
         }
         .onChange(of: phase) { _, p in if p == .active { store.syncReminder() } }
+        // החתמת כניסה כשמוצג חודש אחר (למשל אחרי שהחודש התחלף): עוברים לחודש של המשמרת
+        .onChange(of: store.open?.id) { _, _ in if let s = store.open { month = s.start } }
         .onAppear {
             #if DEBUG
             let args = ProcessInfo.processInfo.arguments
@@ -158,14 +160,22 @@ struct Stat: View {
 struct ShiftRow: View {
     let shift: Shift
     let wage: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(spacing: 2) {
-                Text(verbatim: Fmt.day(shift.start)).font(.headline.monospacedDigit())
-                Text(verbatim: Fmt.weekday(shift.start).replacingOccurrences(of: "יום ", with: ""))
-                    .font(.caption2).foregroundStyle(.secondary)
+        // בטקסט ענק שלוש עמודות לא נכנסות לרוחב, והשעות נשברות באמצע: עוברים לשורות
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            if big {
+                Text(verbatim: "\(Fmt.day(shift.start)) · \(weekday)").font(.headline)
+            } else {
+                VStack(spacing: 2) {
+                    Text(verbatim: Fmt.day(shift.start)).font(.headline.monospacedDigit())
+                    Text(verbatim: weekday).font(.caption2).foregroundStyle(.secondary)
+                }
+                .frame(width: 52)
             }
-            .frame(width: 52)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(verbatim: Fmt.time(shift.start))
@@ -173,16 +183,18 @@ struct ShiftRow: View {
                     Text(verbatim: shift.end.map(Fmt.time) ?? "עכשיו")
                 }
                 .font(.body.monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 if shift.breakSeconds >= 60 {
                     Text(verbatim: "הפסקה \(Int(shift.breakSeconds / 60)) דק׳").font(.caption).foregroundStyle(.secondary)
                 }
                 if !shift.note.isEmpty {
-                    Text(verbatim: shift.note).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(verbatim: shift.note).font(.caption).foregroundStyle(.secondary).lineLimit(big ? 3 : 1)
                 }
             }
-            Spacer()
+            if !big { Spacer() }
             if shift.end != nil {
-                VStack(alignment: .trailing, spacing: 2) {
+                VStack(alignment: big ? .leading : .trailing, spacing: 2) {
                     Text(verbatim: Fmt.hours(shift.worked())).font(.headline.monospacedDigit()).foregroundStyle(Theme.lime)
                     if shift.pay(defaultWage: wage) > 0 {
                         Text(verbatim: Fmt.money(shift.pay(defaultWage: wage))).font(.caption).foregroundStyle(.secondary)
@@ -192,9 +204,12 @@ struct ShiftRow: View {
                 Text("פתוחה").font(.caption.bold()).foregroundStyle(Theme.lime)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .contentShape(Rectangle())
     }
+
+    private var weekday: String { Fmt.weekday(shift.start).replacingOccurrences(of: "יום ", with: "") }
 }
 
 extension View {

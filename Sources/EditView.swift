@@ -54,9 +54,6 @@ struct EditView: View {
                 } footer: {
                     Text("תעריף למשמרת ממלאים רק אם הוא שונה מהרגיל.")
                 }
-                if let error {
-                    Section { Text(error).foregroundStyle(.red) }
-                }
                 if exists {
                     Section {
                         Button("מחיקת המשמרת", role: .destructive) { confirmDelete = true }
@@ -65,6 +62,10 @@ struct EditView: View {
             }
             .navigationTitle(exists ? "עריכת משמרת" : "משמרת חדשה")
             .navigationBarTitleDisplayMode(.inline)
+            // חלון קופץ ולא שורה בתחתית הטופס: בטלפון קטן השורה מתחת למסך ונראה שהשמירה לא עושה כלום
+            .alert("המשמרת לא נשמרה", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } }), presenting: error) { _ in
+                Button("הבנתי", role: .cancel) {}
+            } message: { Text(verbatim: $0) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("סגור") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("שמירה") { save() } }

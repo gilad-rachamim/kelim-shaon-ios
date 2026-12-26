@@ -137,7 +137,8 @@ final class ShaonUITests: XCTestCase {
         app.buttons["שמירה"].tap()
         XCTAssertTrue(has("חופפת"))
         shot("11-overlap")
-        app.buttons["סגור"].tap()
+        tap(app.buttons["הבנתי"])
+        tap(app.buttons["סגור"])
 
         // עריכה ומחיקה
         tap(button("משמרת בסניף ירושלים"))
@@ -146,7 +147,9 @@ final class ShaonUITests: XCTestCase {
         tap(app.buttons["מחיקת המשמרת"])
         shot("13-confirm")
         tap(app.buttons["מחיקה"])
+        for _ in 0..<4 where !has("עדיין אין משמרות", 2) { app.swipeUp() }
         XCTAssertTrue(has("עדיין אין משמרות"))
+        shot("14-deleted")
     }
 
     func testReportSwipeDeleteAndMonths() {

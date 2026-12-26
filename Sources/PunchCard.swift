@@ -79,7 +79,7 @@ struct PunchCard: View {
     @ViewBuilder private var stampView: some View {
         if let stamp {
             Text(verbatim: "\(stamp.title) · \(Fmt.time(stamp.time))")
-                .font(.system(.headline, design: .monospaced).weight(.heavy))
+                .font(.headline.weight(.heavy).monospacedDigit())
                 .foregroundStyle(Theme.lime)
                 .padding(.horizontal, 14).padding(.vertical, 6)
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.lime, lineWidth: 3))

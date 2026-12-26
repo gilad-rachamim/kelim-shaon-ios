@@ -47,10 +47,19 @@ final class ShaonUITests: XCTestCase {
         target.tap()
     }
 
-    private func clearAndType(_ field: XCUIElement, _ text: String) {
+    /// בטקסט ענק התווית יושבת מעל השדה, ונגיעה במרכז השורה לא פותחת מקלדת
+    private func focus(_ field: XCUIElement) {
         tap(field)
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.75)).tap()
+        }
+        sleep(1)
+    }
+
+    private func clearAndType(_ field: XCUIElement, _ text: String) {
+        focus(field)
         for dx in [0.03, 0.97] {
-            field.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: 0.5)).tap()
+            field.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: field.frame.height > 60 ? 0.75 : 0.5)).tap()
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6))
         }
         field.typeText(text)
@@ -95,7 +104,7 @@ final class ShaonUITests: XCTestCase {
         launch()
         tap(app.buttons["הגדרות"])
         let wage = app.textFields.firstMatch
-        tap(wage)
+        focus(wage)
         wage.typeText("45.5")
         XCTAssertTrue(app.buttons["סגור"].isHittable, "close hidden with keyboard up")
         shot("6-settings-keyboard")
@@ -108,7 +117,7 @@ final class ShaonUITests: XCTestCase {
         clearAndType(app.textFields.element(boundBy: 0), "30")
         XCTAssertEqual(app.textFields.element(boundBy: 0).value as? String, "30")
         let note = app.textFields["הערה (לא חובה)"]
-        tap(note)
+        focus(note)
         note.typeText("משמרת בסניף ירושלים")
         XCTAssertTrue(app.buttons["שמירה"].isHittable, "save hidden with keyboard up")
         shot("9-edit-keyboard")

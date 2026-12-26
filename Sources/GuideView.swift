@@ -18,19 +18,29 @@ struct GuideView: View {
                 Spacer()
                 Button("דלג", action: done).padding()
             }
-            Spacer()
-            Image(systemName: pages[page].icon)
-                .font(.system(size: 80))
-                .foregroundStyle(Theme.lime)
-                .frame(height: 100)
-            Text(pages[page].title).font(.title.bold())
-            Text(pages[page].text)
-                .font(.title3)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 28)
-            Spacer()
+            // גלילה: בטקסט ענק התוכן ארוך מהמסך ודחף את הכפתורים אל מחוץ לו
+            ScrollView {
+                VStack(spacing: 24) {
+                    Image(systemName: pages[page].icon)
+                        .font(.system(size: 80))
+                        .foregroundStyle(Theme.lime)
+                        .frame(height: 100)
+                        .accessibilityHidden(true)
+                    Text(pages[page].title)
+                        .font(.title.bold())
+                        .multilineTextAlignment(.center)
+                    Text(pages[page].text)
+                        .font(.title3)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 28)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: .infinity)
             HStack(spacing: 8) {
                 ForEach(pages.indices, id: \.self) { i in
                     Circle().fill(i == page ? Theme.lime : Color.gray.opacity(0.5)).frame(width: 9, height: 9)

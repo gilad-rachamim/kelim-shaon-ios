@@ -123,6 +123,7 @@ struct ReportView: View {
     var body: some View {
         let t = store.shifts.inMonth(month).totals(defaultWage: store.wage)
         NavigationStack {
+            ScrollView {
             VStack(spacing: 16) {
                 Text(verbatim: Fmt.month(month)).font(.title.bold())
                 HStack {
@@ -142,9 +143,9 @@ struct ReportView: View {
                     Text("יצירת הקובץ נכשלה. נסו שוב.").foregroundStyle(.red)
                 }
                 Text(Legal.estimate).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                Spacer()
             }
             .padding()
+            }
             .navigationTitle("דוח חודשי")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

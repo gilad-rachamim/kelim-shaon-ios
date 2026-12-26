@@ -11,13 +11,15 @@ struct EditView: View {
     @State private var error: String?
     @State private var confirmDelete = false
     private let original: Shift
+    private let initialBreakText: String
 
     init(shift: Shift) {
         original = shift
         _shift = State(initialValue: shift)
         _isOpen = State(initialValue: shift.end == nil)
         _end = State(initialValue: shift.end ?? Date())
-        _breakText = State(initialValue: "\(Int(shift.totalBreak(now: Date()) / 60))")
+        initialBreakText = "\(Int(shift.totalBreak(now: Date()) / 60))"
+        _breakText = State(initialValue: initialBreakText)
         _wageText = State(initialValue: shift.wage.map { String(format: "%g", $0) } ?? "")
     }
 
@@ -80,9 +82,9 @@ struct EditView: View {
             error = "מספר דקות ההפסקה לא תקין."; return
         }
         // הפסקה שלא שונתה נשמרת בדיוק כפי שהייתה (כולל הפסקה פתוחה)
-        let unchanged = Int(minutes) == Int(original.totalBreak(now: Date()) / 60)
+        let unchanged = breakText == initialBreakText
         if !(unchanged && isOpen) {
-            s.breakSeconds = unchanged ? original.totalBreak(now: original.end ?? Date()) : minutes * 60
+            s.breakSeconds = unchanged ? original.totalBreak(now: original.end ?? end) : minutes * 60
             s.breakStart = nil
         }
         if wageText.trimmingCharacters(in: .whitespaces).isEmpty {

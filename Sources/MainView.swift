@@ -81,6 +81,8 @@ struct MainView: View {
             Button("ביטול", role: .cancel) {}
         }
         .onChange(of: phase) { _, p in if p == .active { store.syncReminder() } }
+        // החתמת כניסה כשמוצג חודש אחר (למשל אחרי שהחודש התחלף): עוברים לחודש של המשמרת
+        .onChange(of: store.open?.id) { _, _ in if let s = store.open { month = s.start } }
         .onAppear {
             #if DEBUG
             let args = ProcessInfo.processInfo.arguments
